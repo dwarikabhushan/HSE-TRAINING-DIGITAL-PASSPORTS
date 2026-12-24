@@ -60,8 +60,8 @@
     </div>
   </div>
   <script>
-    const WORKERS_CSV_URL = "";   // Optional: Google Sheet published CSV URL (Workers)
-    const TRAININGS_CSV_URL = ""; // Optional: Google Sheet published CSV URL (TrainingRecords)
+    const WORKERS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTFb-RANGXJKf3Tcc4KdDPst2DMIv2kQn-dD2qrGsP27aROJ2uJXVGRJoNXbHWpjAYg8G9p7JO57FHy/pub?gid=0&single=true&output"; // Optional: Google Sheet published CSV URL (Workers)
+    const TRAININGS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTFb-RANGXJKf3Tcc4KdDPst2DMIv2kQn-dD2qrGsP27aROJ2uJXVGRJoNXbHWpjAYg8G9p7JO57FHy/pubhtml?gid=1668175248&single=true"; // Optional: Google Sheet published CSV URL (TrainingRecords)
     const FALLBACK = {
       workers: [{ id: "EMP-101", name: "Sample Worker", role: "Rigger", company: "ECH-JV" }],
       trainings: [{ id: "EMP-101", course: "Working at Height", exp: "2027-06-30" }]
