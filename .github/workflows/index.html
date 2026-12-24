@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ECH-JV HSE Training Digital Passport</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      background: #0f172a;
+      color: #0f172a;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, sans-serif;
+    }
+    .card {
+      max-width: 540px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, .35);
+    }
+    .hdr {
+      background: #111827;
+      color: #facc15;
+      text-align: center;
+      padding: 14px;
+      border-bottom: 3px solid #facc15;
+    }
+    .hdr .top { font-size: 16px; font-weight: 900; letter-spacing: .8px; }
+    .hdr .sub { color: #e2e8f0; font-size: 10.5px; margin-top: 3px; line-height: 1.4; }
+    .hdr .pill {
+      display: inline-block;
+      margin-top: 7px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #facc15;
+      color: #111827;
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      background: #f1f5f9;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .bar form { display: flex; flex: 1; gap: 6px; }
+    .bar input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      text-transform: uppercase;
+    }
+    .bar input:focus { outline: none; border-color: #111827; }
+    .bar button, .lang {
+      background: #111827;
+      color: #facc15;
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .net-err {
+      display: none;
+      background: #fef2f2;
+      color: #991b1b;
+      border-bottom: 1px solid #fecaca;
+      padding: 8px 14px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .banner {
+      padding: 11px 14px;
+      color: #fff;
+      text-align: center;
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .banner .sub-txt { font-size: 11px; font-weight: 600; opacity: .92; margin-top: 2px; }
+    .ok { background: #15803d; }
+    .warn { background: #d97706; }
+    .bad { background: #b91c1c; }
+    .idle { background: #334155; }
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 2px solid #facc15;
+      flex-shrink: 0;
+    }
+    .avatar.placeholder {
+      background: #1e293b;
+      color: #facc15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+    }
+    .p-info { flex: 1; min-width: 0; }
+    .p-info h2 { margin: 0 0 4px; font-size: 17px; }
+    .p-info p { margin: 2px 0; font-size: 12px; color: #475569; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th { background: #f8fafc; color: #334155; font-weight: 800; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: start; vertical-align: top; }
+    tr.expired { background: #fef2f2; color: #991b1b; }
+    tr.expiring { background: #fffbeb; color: #92400e; }
+    .badge {
+      display: inline-block;
+      padding: 3px 7px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .badge.valid { background: #dcfce7; color: #166534; }
+    .badge.expiring { background: #fef3c7; color: #92400e; }
+    .badge.expired { background: #dc2626; color: #fff; }
+    .meta { font-size: 10.5px; color: #64748b; margin-top: 2px; }
+    .qr-wrap {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+    }
+    .ftr {
+      padding: 10px 14px;
+      text-align: center;
+      font-size: 10.5px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+    }
+    .ftr .warn-txt { color: #b91c1c; font-weight: 800; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="hdr">
+      <div class="top" id="hTop">ECH-JV PROJECT</div>
+      <div class="sub" id="hSub">TERMINAL T1 LANDSIDE INFRASTRUCTURE AND BUILDING WORKS — PORT OF NEOM, OXAGON (4800001131)</div>
+      <div class="pill" id="hPill">HSE TRAINING DIGITAL PASSPORT</div>
+    </div>
+
+    <div class="bar">
+      <form onsubmit="return lookupSubmit()">
+        <input id="qId" placeholder="Worker ID (e.g. EMP-101)" required>
+        <button type="submit" id="btnSearch">Search</button>
+      </form>
+      <button type="button" class="lang" id="btnLang" onclick="toggleLang()">عربي</button>
+    </div>
+
+    <div class="net-err" id="netErr"></div>
+    <div class="banner idle" id="gateBanner">Loading...</div>
+    <div class="profile" id="profileBox" style="display:none;"></div>
+
+    <table id="recordsTable" style="display:none;">
+      <thead>
+        <tr>
+          <th id="thCourse">Course</th>
+          <th id="thExp">Expiry</th>
+          <th id="thStatus">Status</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+
+    <div class="qr-wrap" id="qrWrap" style="display:none;">
+      <div id="qrBox"></div>
+      <div id="qrUrlText" style="font-size:10px;color:#64748b;word-break:break-all;text-align:center;"></div>
+    </div>
+
+    <div class="ftr">
+      <div id="f1">This passport is only for ECH-JV Site Internal training verification purposes</div>
+      <div class="warn-txt" id="f2">Don't upload to any social Media Platform.</div>
+    </div>
+  </div>
+
+  <script>
+    // Google Sheets Published CSV URLs (Workers gid=0, TrainingRecords gid=1668175248)
+    const WORKERS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTFb-RANGXJKf3Tcc4KdDPst2DMIv2kQn-dD2qrGsP27aROJ2uJXVGRJoNXbHWpjAYg8G9p7JO57FHy/pub?gid=0&single=true&output=csv";
+    const TRAININGS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTFb-RANGXJKf3Tcc4KdDPst2DMIv2kQn-dD2qrGsP27aROJ2uJXVGRJoNXbHWpjAYg8G9p7JO57FHy/pub?gid=1668175248&single=true&output=csv";
+
+    const I18N = {
+      en: {
+        hTop: "ECH-JV PROJECT",
+        hSub: "TERMINAL T1 LANDSIDE INFRASTRUCTURE AND BUILDING WORKS — PORT OF NEOM, OXAGON (4800001131)",
+        hPill: "HSE TRAINING DIGITAL PASSPORT",
+        placeholder: "Worker ID (e.g. EMP-101)",
+        search: "Search",
+        langBtn: "عربي",
+        thCourse: "Course",
+        thExp: "Expiry",
+        thStatus: "Status",
+        loading: "Loading passport data...",
+        enterId: "ENTER WORKER ID",
+        enterIdSub: "Type a Worker ID above or scan a worker QR code.",
+        notFound: "WORKER NOT FOUND",
+        notFoundSub: "No worker matched ID: ",
+        noRecords: "HOLD — NO TRAINING RECORDS",
+        noRecordsSub: "Safety induction required before site entry.",
+        holdExpired: "HOLD — EXPIRED TRAINING",
+        holdExpiredSub: " expired training(s) require renewal.",
+        warnExpiring: "CLEARED — RENEWAL DUE SOON",
+        warnExpiringSub: " training(s) expiring within 30 days.",
+        cleared: "GATE CLEARED — ACTIVE PASSPORT",
+        clearedSub: "All recorded trainings are valid.",
+        valid: "VALID",
+        expiring: "EXPIRING",
+        expired: "EXPIRED",
+        noRows: "No training records found.",
+        role: "Role",
+        company: "Company",
+        trainer: "Trainer",
+        cert: "Cert",
+        loadErr: "Could not load live Google Sheet CSV. Check that both sheets are Published to Web as CSV.",
+        f1: "This passport is only for ECH-JV Site Internal training verification purposes",
+        f2: "Don't upload to any social Media Platform."
+      },
+      ar: {
+        hTop: "مشروع ECH-JV",
+        hSub: "أعمال البنية التحتية والمباني البرية للمحطة T1 — ميناء نيوم، أوكساجون (4800001131)",
+        hPill: "الجواز الرقمي لتدريبات الصحة والسلامة والبيئة",
+        placeholder: "رقم العامل (مثال: EMP-101)",
+        search: "بحث",
+        langBtn: "EN",
+        thCourse: "الدورة التدريبية",
+        thExp: "تاريخ الانتهاء",
+        thStatus: "الحالة",
+        loading: "جاري تحميل بيانات الجواز...",
+        enterId: "أدخل رقم العامل",
+        enterIdSub: "أدخل رقم العامل أعلاه أو امسح رمز QR.",
+        notFound: "لم يتم العثور على العامل",
+        notFoundSub: "لا يوجد عامل برقم: ",
+        noRecords: "إيقاف — لا توجد سجلات تدريبية",
+        noRecordsSub: "مطلوب تعريف السلامة قبل دخول الموقع.",
+        holdExpired: "إيقاف — شهادة منتهية",
+        holdExpiredSub: " تدريب(ات) منتهية تتطلب التجديد.",
+        warnExpiring: "مسموح — تجديد قريب",
+        warnExpiringSub: " تدريب(ات) تنتهي خلال 30 يوماً.",
+        cleared: "مسموح بالدخول — جواز نشط",
+        clearedSub: "جميع التدريبات المسجلة سارية.",
+        valid: "ساري",
+        expiring: "ينتهي قريباً",
+        expired: "منتهي",
+        noRows: "لا توجد سجلات تدريبية.",
+        role: "المهنة",
+        company: "الشركة",
+        trainer: "المدرب",
+        cert: "الشهادة",
+        loadErr: "تعذر تحميل بيانات Google Sheet المباشرة. تأكد من نشر الورقتين بصيغة CSV.",
+        f1: "هذا الجواز مخصص فقط لأغراض التحقق الداخلي من التدريب في موقع ECH-JV",
+        f2: "يُمنع رفعه أو نشره على أي منصة من منصات التواصل الاجتماعي."
+      }
+    };
+
+    let lang = "en";
+    let db = { workers: [], trainings: [] };
+    let currentWorkerId = "";
+    let dataLoaded = false;
+
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function normalizePhotoUrl(url) {
+      const s = String(url || "").trim();
+      if (!s) return "";
+      const match = s.match(/\/d\/([a-zA-Z0-9_-]+)/) || s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (s.indexOf("drive.google.com") !== -1 && match && match[1]) {
+        return "https://drive.google.com/thumbnail?id=" + match[1] + "&sz=w300";
+      }
+      return s;
+    }
+
+    // RFC-compliant CSV parser (handles spaces, commas in quotes, escaped quotes, empty cells)
+    function parseCsv(text) {
+      const rows = [];
+      let row = [];
+      let cell = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            cell += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            cell += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ",") {
+            row.push(cell.trim());
+            cell = "";
+          } else if (ch === "\r" && next === "\n") {
+            row.push(cell.trim());
+            rows.push(row);
+            row = [];
+            cell = "";
+            i++;
+          } else if (ch === "\n" || ch === "\r") {
+            row.push(cell.trim());
+            rows.push(row);
+            row = [];
+            cell = "";
+          } else {
+            cell += ch;
+          }
+        }
+      }
+      if (cell.length > 0 || row.length > 0) {
+        row.push(cell.trim());
+        rows.push(row);
+      }
+
+      const nonEmpty = rows.filter(r => r.some(c => c !== ""));
+      if (nonEmpty.length < 2) return [];
+
+      const headers = nonEmpty[0].map(h => h.toLowerCase().trim());
+      return nonEmpty.slice(1).map(cols => {
+        const obj = { _cols: cols };
+        headers.forEach((h, idx) => {
+          if (h) obj[h] = cols[idx] || "";
+        });
+        return obj;
+      });
+    }
+
+    function pick(row, names, colIndex) {
+      for (let i = 0; i < names.length; i++) {
+        const v = row[names[i]];
+        if (v !== undefined && v !== "") return v;
+      }
+      return (row._cols && row._cols[colIndex]) ? row._cols[colIndex] : "";
+    }
+
+    function parseDateSafe(val) {
+      const s = String(val || "").trim();
+      if (!s || s === "-") return null;
+
+      // YYYY-MM-DD
+      let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+      if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+
+      // DD/MM/YYYY or DD-MM-YYYY
+      m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+
+      // DD-MMM-YYYY (e.g. 24-Dec-2026)
+      m = s.match(/^(\d{1,2})[\s\-]([A-Za-z]{3})[\s\-](\d{4})$/);
+      if (m) {
+        const months = { jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11 };
+        const mo = months[m[2].toLowerCase()];
+        if (mo !== undefined) return new Date(Number(m[3]), mo, Number(m[1]));
+      }
+
+      const d = new Date(s);
+      return isNaN(d.getTime()) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    }
+
+    async function loadData() {
+      const errEl = document.getElementById("netErr");
+      errEl.style.display = "none";
+      try {
+        const [wRes, tRes] = await Promise.all([
+          fetch(WORKERS_CSV_URL, { cache: "no-store" }),
+          fetch(TRAININGS_CSV_URL, { cache: "no-store" })
+        ]);
+        const [wText, tText] = await Promise.all([wRes.text(), tRes.text()]);
+
+        if (!wRes.ok || !tRes.ok || wText.trim().startsWith("<") || tText.trim().startsWith("<")) {
+          throw new Error("Invalid CSV response");
+        }
+
+        const wRows = parseCsv(wText);
+        const tRows = parseCsv(tText);
+
+        db = {
+          workers: wRows.map(r => ({
+            id: pick(r, ["worker id", "id", "emp id", "employee id"], 0),
+            name: pick(r, ["full name", "name", "worker name"], 1),
+            role: pick(r, ["trade / role", "role", "trade", "designation"], 2) || "-",
+            company: pick(r, ["company / contractor", "company", "contractor"], 3) || "-",
+            photo: normalizePhotoUrl(pick(r, ["photo", "photo url", "image", "picture"], 4))
+          })).filter(w => w.id !== ""),
+          trainings: tRows.map(r => ({
+            id: pick(r, ["worker id", "id", "emp id", "employee id"], 0),
+            course: pick(r, ["training / course name", "course", "training", "course name"], 1) || "-",
+            trainer: pick(r, ["trainer", "instructor"], 2) || "",
+            comp: pick(r, ["completion date", "completed", "date"], 3) || "",
+            exp: pick(r, ["expiry date", "exp", "expiry", "valid until"], 4) || "",
+            cert: pick(r, ["certificate no", "cert no", "cert", "certificate"], 5) || ""
+          })).filter(t => t.id !== "")
+        };
+        dataLoaded = true;
+      } catch (err) {
+        errEl.textContent = I18N[lang].loadErr;
+        errEl.style.display = "block";
+      }
+    }
+
+    function renderQr(workerId) {
+      const wrap = document.getElementById("qrWrap");
+      const box = document.getElementById("qrBox");
+      const urlText = document.getElementById("qrUrlText");
+      box.innerHTML = "";
+
+      if (!workerId) {
+        wrap.style.display = "none";
+        urlText.textContent = "";
+        return;
+      }
+
+      const u = new URL(window.location.href);
+      u.searchParams.set("id", workerId);
+      wrap.style.display = "flex";
+      urlText.textContent = u.toString();
+
+      if (typeof QRCode !== "undefined") {
+        new QRCode(box, {
+          text: u.toString(),
+          width: 148,
+          height: 148,
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+    }
+
+    function applyStaticText() {
+      const t = I18N[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.getElementById("hTop").textContent = t.hTop;
+      document.getElementById("hSub").textContent = t.hSub;
+      document.getElementById("hPill").textContent = t.hPill;
+      document.getElementById("qId").placeholder = t.placeholder;
+      document.getElementById("btnSearch").textContent = t.search;
+      document.getElementById("btnLang").textContent = t.langBtn;
+      document.getElementById("thCourse").textContent = t.thCourse;
+      document.getElementById("thExp").textContent = t.thExp;
+      document.getElementById("thStatus").textContent = t.thStatus;
+      document.getElementById("f1").textContent = t.f1;
+      document.getElementById("f2").textContent = t.f2;
+      const errEl = document.getElementById("netErr");
+      if (errEl.style.display === "block") errEl.textContent = t.loadErr;
+    }
+
+    function render(workerId) {
+      const t = I18N[lang];
+      const norm = (workerId || "").trim().toUpperCase();
+      currentWorkerId = norm;
+
+      const banner = document.getElementById("gateBanner");
+      const pBox = document.getElementById("profileBox");
+      const table = document.getElementById("recordsTable");
+      const tbody = document.getElementById("rows");
+
+      if (!norm) {
+        banner.className = "banner idle";
+        banner.innerHTML = `<div>${esc(t.enterId)}</div><div class="sub-txt">${esc(t.enterIdSub)}</div>`;
+        pBox.style.display = "none";
+        table.style.display = "none";
+        renderQr("");
+        return;
+      }
+
+      if (!dataLoaded && !db.workers.length) {
+        banner.className = "banner bad";
+        banner.innerHTML = `<div>${esc(t.notFound)}</div><div class="sub-txt">${esc(t.loadErr)}</div>`;
+        pBox.style.display = "none";
+        table.style.display = "none";
+        renderQr("");
+        return;
+      }
+
+      const w = db.workers.find(x => x.id.trim().toUpperCase() === norm);
+      if (!w) {
+        banner.className = "banner bad";
+        banner.innerHTML = `<div>${esc(t.notFound)}</div><div class="sub-txt">${esc(t.notFoundSub + norm)}</div>`;
+        pBox.style.display = "none";
+        table.style.display = "none";
+        renderQr("");
+        return;
+      }
+
+      const avatarHtml = w.photo
+        ? `<img src="${esc(w.photo)}" class="avatar" alt="${esc(w.name)}">`
+        : `<div class="avatar placeholder">${esc((w.name || "?").charAt(0).toUpperCase())}</div>`;
+
+      pBox.style.display = "flex";
+      pBox.innerHTML = `
+        ${avatarHtml}
+        <div class="p-info">
+          <h2>${esc(w.name)} (${esc(w.id)})</h2>
+          <p><strong>${esc(t.role)}:</strong> ${esc(w.role)}</p>
+          <p><strong>${esc(t.company)}:</strong> ${esc(w.company)}</p>
+        </div>
+      `;
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const list = db.trainings.filter(tr => tr.id.trim().toUpperCase() === norm);
+
+      let expired = 0;
+      let expiring = 0;
+
+      table.style.display = "table";
+      tbody.innerHTML = list.map(tr => {
+        const d = parseDateSafe(tr.exp);
+        let statusKey = "valid";
+        let statusLabel = t.valid;
+
+        if (d) {
+          const diffDays = Math.ceil((d.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+          if (diffDays < 0) {
+            statusKey = "expired";
+            statusLabel = t.expired;
+            expired++;
+          } else if (diffDays <= 30) {
+            statusKey = "expiring";
+            statusLabel = t.expiring;
+            expiring++;
+          }
+        }
+
+        const metaParts = [];
+        if (tr.trainer) metaParts.push(`${t.trainer}: ${tr.trainer}`);
+        if (tr.cert) metaParts.push(`${t.cert}: ${tr.cert}`);
+        const metaHtml = metaParts.length ? `<div class="meta">${esc(metaParts.join(" • "))}</div>` : "";
+
+        return `
+          <tr class="${statusKey}">
+            <td><strong>${esc(tr.course)}</strong>${metaHtml}</td>
+            <td>${esc(tr.exp || "-")}</td>
+            <td><span class="badge ${statusKey}">${esc(statusLabel)}</span></td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="3" style="text-align:center;color:#64748b;">${esc(t.noRows)}</td></tr>`;
+
+      if (list.length === 0) {
+        banner.className = "banner bad";
+        banner.innerHTML = `<div>${esc(t.noRecords)}</div><div class="sub-txt">${esc(t.noRecordsSub)}</div>`;
+      } else if (expired > 0) {
+        banner.className = "banner bad";
+        banner.innerHTML = `<div>${esc(t.holdExpired)}</div><div class="sub-txt">${expired}${esc(t.holdExpiredSub)}</div>`;
+      } else if (expiring > 0) {
+        banner.className = "banner warn";
+        banner.innerHTML = `<div>${esc(t.warnExpiring)}</div><div class="sub-txt">${expiring}${esc(t.warnExpiringSub)}</div>`;
+      } else {
+        banner.className = "banner ok";
+        banner.innerHTML = `<div>${esc(t.cleared)}</div><div class="sub-txt">${esc(t.clearedSub)}</div>`;
+      }
+
+      renderQr(w.id);
+    }
+
+    function lookupSubmit() {
+      const val = document.getElementById("qId").value.trim().toUpperCase();
+      if (!val) return false;
+      const u = new URL(window.location.href);
+      u.searchParams.set("id", val);
+      history.replaceState(null, "", u.toString());
+      render(val);
+      return false;
+    }
+
+    function toggleLang() {
+      lang = lang === "en" ? "ar" : "en";
+      applyStaticText();
+      render(currentWorkerId || document.getElementById("qId").value);
+    }
+
+    (async function init() {
+      applyStaticText();
+      document.getElementById("gateBanner").textContent = I18N[lang].loading;
+      await loadData();
+      const paramId = (new URLSearchParams(window.location.search).get("id") || "").trim().toUpperCase();
+      if (paramId) document.getElementById("qId").value = paramId;
+      render(paramId);
+    })();
+  </script>
+</body>
+</html>
